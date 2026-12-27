@@ -68,7 +68,7 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}th,td{t
 @media(max-width:940px){.vw{overflow-x:auto;white-space:nowrap;gap:16px;margin-right:-20px;padding-right:20px}.vw button{flex:none}.cw.flow{height:auto}.cw.flow .pane{position:static}.mini.four,.mini.seven{grid-template:none/repeat(2,minmax(0,1fr));grid-auto-rows:270px}#p-data{flex-direction:column}#fun{flex:none;width:100%;height:380px}.st{width:auto;border-left:0}.how{position:static;grid-template-columns:minmax(0,1fr);padding:20px 56px 24px 20px;position:relative}.xy{grid-template-columns:minmax(0,1fr)}.xy svg{height:300px}}
 @media(max-width:560px){.mini.four,.mini.seven{grid-template-columns:minmax(0,1fr)}.inset{display:none}.stat{left:14px}.zm{left:12px;bottom:12px}.zm button{width:44px;height:44px}#d{top:auto;width:100%;max-height:66%;border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
-<nav class="stp" id="go" aria-label="展示步驟"><button data-v="topic"><i>1</i>主題</button><button data-v="nodes"><i>2</i>節點</button><button data-v="edges"><i>3</i>關係</button><button data-v="net"><i>4</i>網絡圖</button><button data-v="cent"><i>5</i>中心性</button><button data-v="ways"><i>6</i>分群</button><button data-v="find"><i>7</i>有趣發現</button><button data-v="map"><i>8</i>哪裡有職缺</button></nav>
+<nav class="stp" id="go" aria-label="展示步驟"><button data-v="topic">主題</button><button data-v="nodes">節點</button><button data-v="edges">關係</button><button data-v="net">網絡圖</button><button data-v="cent">中心性</button><button data-v="ways">分群</button><button data-v="find">有趣發現</button><button data-v="map">哪裡有職缺</button></nav>
 <section class="main" id="net-top"><div class="read"><div class="lps"><section class="lp" data-l="topic" hidden><h1>同樣要做資料，<br>會計和資訊人員的<br>技能幾乎不重疊</h1>
 <p>我們分析台灣就業通上<strong>需要處理資料的職缺</strong>，看它們靠哪些技能連在一起。</p>
 <div class="kv"><b>資料</b><span>官方開放資料，2026-12-23 抓取</span><b>節點</b><span>一筆職缺</span><b>關係</b><span>有 3 個以上共同技能</span><b>想知道</b><span>準備一組技能，可以投哪些工作？能不能換到別的領域？</span></div>
@@ -140,7 +140,7 @@ body{background:var(--deep)}
 .say{padding-top:12px}.cw.plain .inset,.cw.plain .stat{display:none}.cw.half .inset{display:none}
 @media(max-width:940px){.stp button{flex:none;padding:12px 12px 9px}.main{height:auto}.read{display:flex;order:0;overflow:visible}.lps{overflow:visible;padding:22px 20px 16px}.read .lead{padding:0}.nx{position:sticky;bottom:0;z-index:5;background:var(--deep)}.sea{order:1}.lp h1{padding:0!important}.cw.flow .pane#p-edges{min-height:520px}.thr{grid-template-columns:repeat(2,minmax(0,1fr))}#pair{flex:none;height:auto}.nx{order:9}}
 </style>
-<script src="lib/d3.min.js"></script><script src="map.js"></script><script src="data.js?v=1228d"></script>
+<script src="lib/d3.min.js"></script><script src="map.js"></script><script src="data.js?v=1228e"></script>
 <script>{
 const MAP=window.MAP,D=window.DATA;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=v=>Math.round(v*100)+'%';
@@ -249,7 +249,7 @@ else $('where').innerHTML=`<h3>哪些縣市有${w==='所有職缺'?'職缺':'：
 $('where').addEventListener('click',e=>{if(e.target.closest('.back')){st.county='';ui();return}const b=e.target.closest('.ct');if(b){st.county=b.dataset.n;ui();$('where').scrollTop=0}});
 // 展示：上一步、下一步、鍵盤左右鍵
 function steps(){const n=ORD.indexOf(st.view);document.querySelectorAll('#go button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.classList.toggle('past',i<n);if(i===n&&innerWidth<=940)$('go').scrollLeft=b.offsetLeft-90});document.querySelectorAll('.lp').forEach(p=>p.hidden=p.dataset.l!==st.view);
-const o=FB.findIndex(b=>b.getAttribute('aria-expanded')==='true');$('bk').disabled=n===0;$('fw').disabled=n===ORD.length-1;$('fw').textContent=st.view==='find'&&o<FB.length-1?`下一個發現（${o+2}／${FB.length}）`:n===ORD.length-1?'展示完了':`下一步：${TT[ORD[n+1]]}`;
+const o=FB.findIndex(b=>b.getAttribute('aria-expanded')==='true');$('bk').disabled=n===0;$('fw').disabled=n===ORD.length-1;$('fw').textContent=st.view==='find'&&o<FB.length-1?'下一個發現':n===ORD.length-1?'展示完了':`下一步：${TT[ORD[n+1]]}`;
 $('gl2').innerHTML=st.view==='net'?G.map((m,i)=>`<button data-g="${i}" aria-pressed="${st.g===i}" style="--c:var(--g${gv(i)})"><i></i><span>${gl(i)}</span><span>${m.length} 筆</span><small>${topSk(m).slice(0,3).map(r=>esc(r[0])).join('、')}</small></button>`).join(''):''}
 function go(v){const from=st.view,old=st.th;shut();if(from!==v){st={...START,off:[],view:v};cv.call(zoom.transform,d3.zoomIdentity);if(old!==st.th)calc();else regroup()}st.view=v;if(v==='nodes'){FS=0;FZ=null;$('how').hidden=true}st.sel=null;ui();size();try{history.replaceState(null,'','#'+v)}catch(e){}document.querySelector('.lps').scrollTop=0;if(innerWidth<=940)scrollTo(0,0)}
 function move(d){const n=ORD.indexOf(st.view);if(st.view==='find'){const o=FB.findIndex(b=>b.getAttribute('aria-expanded')==='true');if(d>0&&o<FB.length-1){FB[o+1].click();return}if(d<0&&o>0){FB[o-1].click();return}}if(ORD[n+d]){go(ORD[n+d]);if(st.view==='find'&&d>0)FB[0].click()}}
