@@ -83,7 +83,7 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `index.html`、`data.js`、`map.js`、`lib/` | 網站，直接用瀏覽器開 `index.html` 也能看。網絡圖用 vis-network 畫，其他圖用 D3；操作方式參考 https://github.com/fish-02/2025musical |
+| `index.html`、`data.js`、`map.js`、`layout.js`、`lib/` | 網站，直接用瀏覽器開 `index.html` 也能看。網絡圖用 vis-network 畫，其他圖用 D3；操作方式參考 https://github.com/fish-02/2025musical 。`layout.js` 是先算好的點位置，刪掉也能看，只是會現場重排 |
 | `data/04_收錄整理結果.csv` | 1,174 筆的收錄結果、分類和理由 |
 | `data/05_職缺技能網絡.xlsx` | 門檻比較、分群、六種分群方式比較、節點指標、中心性比較、薪水比較、技能統計、技能詞典、流程紀錄 |
 | `data/05_技能原文證據.xlsx` | 每個技能來自哪一段原文 |

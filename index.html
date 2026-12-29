@@ -151,7 +151,7 @@ body{background:var(--deep)}
 .zm #zfit{width:auto;padding:0 14px;font-size:15px}.cw.netv .stat p#stat{display:none}.cw.two .inset{display:none}.say.two .on{display:none}
 @media(max-width:940px){.lps:has(.lp:not([hidden]) .pk){display:block;overflow:visible;padding:20px 20px 0}.li{max-height:300px;margin-right:0}}
 </style>
-<script src="lib/d3.min.js"></script><script src="lib/vis-network.min.js"></script><script src="map.js"></script><script src="data.js?v=1230d"></script>
+<script src="lib/d3.min.js"></script><script src="lib/vis-network.min.js"></script><script src="map.js"></script><script src="data.js?v=1230e"></script><script src="layout.js?v=1230e"></script>
 <script>{
 const MAP=window.MAP,D=window.DATA;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=v=>Math.round(v*100)+'%';
@@ -181,6 +181,7 @@ function calc(){const t=st.th,v=LV[t];if(!keep[t]){const e=[];for(let a=0;a<J.le
 J.forEach((j,i)=>{j.n=[];j.g=v.ways.Louvain.g[i];j.btw=v.b[i];j.clo=v.c[i];j.ev=v.e[i]});E=keep[t].e.map(([a,b,w])=>{J[a].n.push([b,w]);J[b].n.push([a,w]);return{source:J[a],target:J[b],w}});J.forEach(j=>j.deg=j.n.length);
 LK0=J.filter(j=>j.deg);L=LK0;if(E.length>20000)E.sort((a,b)=>b.w-a.w);G=[];J.forEach(j=>{if(j.g>=0)(G[j.g]=G[j.g]||[]).push(j)});
 sim?.stop();J.forEach(j=>{j.fx=j.fy=null;delete j.x;delete j.y;delete j.vx;delete j.vy});
+const LY=window.LAYOUT;if(!keep[t].p&&LY)keep[t].p=LY.map.map(p=>[p[0],p[1]]);
 if(keep[t].p){L=J;J.forEach((j,i)=>[j.x,j.y]=keep[t].p[i])}
 // 初始位置依分群排開，再用力導向模擬拉近有連線的職缺
 else{const n=G.length||1;L.forEach((j,i)=>{const a=j.g<0?i:j.g*2*Math.PI/n,r=j.g<0?420:300;j.x=Math.cos(a)*r+(i%17-8)*7;j.y=Math.sin(a)*r+(i%13-6)*7});
@@ -311,24 +312,25 @@ const ok2=()=>{const S=st.sel!=null?J[st.sel]:null,q=st.ss;return{A:J.filter(j=>
 const ok1=()=>{const S=st.sel!=null?J[st.sel]:null,nb=S&&new Set(S.n.map(n=>n[0]));return{A:L.filter(j=>vis(j)&&inC(j)&&(!S||j===S||nb.has(j.i))),K:[]}};
 function vsync(){const t=two(),key=st.mode+(t?'':st.th),{A,K}=t?ok2():ok1(),on=new Set([...A.map(j=>'j'+j.i),...K.map(k=>'s'+k.i)]),mm=d3.max(L,j=>j[st.metric])||1;
 const look=n=>{const id=(n.sk?'s':'j')+n.i,c=n.sk?'#ffd27a':cc(n),z0=n.sk?27+Math.sqrt(cnt[n.i])*2.4:t?12+Math.sqrt(n.s.length)*4:8+27*Math.sqrt(n[st.metric]/mm),z=!n.sk&&n.i===st.sel?z0*1.8:z0,sg=[c,z.toFixed(1),on.has(id),n.sk?n.v:n.deg].join();if(SIG.get(id)===sg&&VK===key)return null;SIG.set(id,sg);return{id,hidden:!on.has(id),size:z,color:{background:c,border:n.sk?'#0a3040':d3.color(c).brighter(1.1).formatHex(),highlight:{background:c,border:'#ffd27a'},hover:{background:c,border:'#ffd27a'}}}};
-if(VK!==key){VN?.destroy();SIG.clear();VK=key;VH=null;$('ld').hidden=false;const g0=LV[D.chosen].ways.Louvain,an=j=>Math.max(0,g0.g[j.i])*2*Math.PI/g0.n.length;
+if(VK!==key){VN?.destroy();SIG.clear();VK=key;VON=on;VH=null;$('ld').hidden=false;const g0=LV[D.chosen].ways.Louvain,an=j=>Math.max(0,g0.g[j.i])*2*Math.PI/g0.n.length;
 const N=t?[...K2.filter(k=>cnt[k.i]).map(k=>({...look(k),shape:'diamond',mass:2+cnt[k.i]/40,x:Math.cos(k.i*2.4)*500,y:Math.sin(k.i*2.4)*500})),...J.map(j=>({...look(j),shape:'dot',x:Math.cos(an(j))*700+j.i%23*9,y:Math.sin(an(j))*700+j.i%19*9}))]:L.map(j=>({...look(j),shape:'dot',x:j.x*3.4,y:j.y*2.4,physics:j.deg>0}));
 VE=t?J.flatMap(j=>j.s.map(s=>['j'+j.i,'s'+s,j])):E.map(e=>['j'+e.source.i,'j'+e.target.i,e.source,e.target,e.w]);
-VD=new window.vis.DataSet(N);$('vn').innerHTML='';HM=new Map;EC={};DR=null;
+VD=new window.vis.DataSet(N);$('vn').innerHTML='';HM=new Map;EC={};DR=null;const LY=window.LAYOUT?.[t?'two':st.th];if(LY){const id=n=>+n.id.slice(1),P=n=>LY[(n.id[0]==='s'?J.length:0)+id(n)];VD.update(N.map(n=>({id:n.id,x:P(n)[0],y:P(n)[1],physics:false})))}
 // 連線只用來排版，畫線由下面一次畫完，十幾萬條也不會卡
-VN=new window.vis.Network($('vn'),{nodes:VD,edges:new window.vis.DataSet(few(VE,e=>e[0],e=>e[1]).map((e,i)=>({id:i,from:e[0],to:e[1],hidden:true,...(t?{}:{length:(e[2].g===e[3].g?60:260)*(LK0.length<60?2.5:1)})})))},{physics:{solver:'forceAtlas2Based',forceAtlas2Based:t?{gravitationalConstant:-24,centralGravity:.014,springLength:50,springConstant:.05,damping:.72,avoidOverlap:0}:{gravitationalConstant:-42,centralGravity:.02,springLength:60,springConstant:.01,damping:.72,avoidOverlap:LK0.length<150?.7:0},stabilization:{iterations:t?320:220,updateInterval:40},maxVelocity:22,minVelocity:.1},interaction:{hover:true,keyboard:false},nodes:{borderWidth:1,borderWidthSelected:3},edges:{smooth:false}});
+VN=new window.vis.Network($('vn'),{nodes:VD,edges:new window.vis.DataSet(LY?[]:few(VE,e=>e[0],e=>e[1]).map((e,i)=>({id:i,from:e[0],to:e[1],hidden:true,...(t?{}:{length:(e[2].g===e[3].g?60:260)*(LK0.length<60?2.5:1)})})))},{layout:{improvedLayout:false},physics:LY?false:{solver:'forceAtlas2Based',forceAtlas2Based:t?{gravitationalConstant:-24,centralGravity:.014,springLength:50,springConstant:.05,damping:.72,avoidOverlap:0}:{gravitationalConstant:-42,centralGravity:.02,springLength:60,springConstant:.01,damping:.72,avoidOverlap:LK0.length<150?.7:0},stabilization:{iterations:t?320:220,updateInterval:40},maxVelocity:22,minVelocity:.1},interaction:{hover:true,keyboard:false},nodes:{borderWidth:1,borderWidthSelected:3},edges:{smooth:false}});
 VN.on('beforeDrawing',vlines);VN.on('afterDrawing',vnames);
 VN.on('dragStart',e=>{$('tt').hidden=true;const id=e.nodes[0];if(id&&HM.has(id)){DR={id,x:0,y:0,nb:new Map(VE.filter(q=>q[0]===id||q[1]===id).map(q=>[q[0]===id?q[1]:q[0],t?(id[0]==='s'?.4:.25):Math.min(.45,.08+q[4]*.05)]))};VH=id}});
 VN.on('dragging',e=>{if(!DR)return;const h=HM.get(DR.id);DR.x=e.pointer.canvas.x-h.x;DR.y=e.pointer.canvas.y-h.y;wake()});
 VN.on('dragEnd',()=>{if(DR){DR=null;VH=null;VN.unselectAll();wake()}});
 VN.on('hoverNode',e=>{VH=e.node;$('vn').style.cursor='pointer';const k=+VH.slice(1),o=$('tt'),{x,y}=e.pointer.DOM;o.innerHTML=tip(VH[0]==='s'?K2[k]:J[k],t);o.hidden=false;o.style.left=(x+18+o.offsetWidth>W?x-o.offsetWidth-16:x+18)+'px';o.style.top=(y+o.offsetHeight+22>H?y-o.offsetHeight-12:y+16)+'px';VN.redraw()});VN.on('blurNode',()=>{VH=null;$('tt').hidden=true;$('vn').style.cursor='grab';VN.redraw()});
 VN.on('click',e=>{$('tt').hidden=true;let id=e.nodes[0];if(!id&&VH&&VN.body.nodes[VH]){const q=VN.canvasToDOM(VN.getPosition(VH));if(Math.hypot(q.x-e.pointer.DOM.x,q.y-e.pointer.DOM.y)<22)id=VH}if(!id&&st.sel==null&&st.ss==null)return;st.sel=st.ss=null;if(id)id[0]==='s'?st.ss=+id.slice(1):st.sel=+id.slice(1);ui()});
-VN.once('stabilizationIterationsDone',()=>{VN.setOptions({physics:false});const P=VN.getPositions();if(!t)ring(J.filter(j=>!j.deg).map(j=>'j'+j.i),LK0.map(j=>P['j'+j.i]),44,90,(id,x,y)=>P[id]={x,y});for(const id in P)HM.set(id,{x:P[id].x,y:P[id].y,ox:0,oy:0,vx:0,vy:0});place();$('ld').hidden=true;vfit(0);wake()});VON=on;VP=[...on].join();return}
+const fin=()=>{VN.setOptions({physics:false});const P=VN.getPositions();if(!t&&!LY)ring(J.filter(j=>!j.deg).map(j=>'j'+j.i),LK0.map(j=>P['j'+j.i]),44,90,(id,x,y)=>P[id]={x,y});for(const id in P)HM.set(id,{x:P[id].x,y:P[id].y,ox:0,oy:0,vx:0,vy:0});place();$('ld').hidden=true;vfit(0);wake()};if(LY)fin();else VN.once('stabilizationIterationsDone',fin);VON=on;VP=[...on].join();return}
 const up=(t?[...K2.filter(k=>cnt[k.i]),...J]:L).map(look).filter(Boolean);VON=on;if(up.length)VD.update(up);const now=[...on].join();if(now!==VP){VP=now;if(st.sel==null&&st.ss==null)setTimeout(()=>vfit(500),30)}EC={};wake();VN.redraw()}
 function vfit(ms){const ids=VD.get({filter:n=>!n.hidden}).map(n=>n.id);if(!ids.length)return;const P=VN.getPositions(ids),v=Object.values(P),x=d3.extent(v,p=>p.x),y=d3.extent(v,p=>p.y),R=two()||W<760?40:150,k=Math.min((W-60-R)/(x[1]-x[0]+80),(H-(two()?64:110))/(y[1]-y[0]+80),1.1);VN.moveTo({position:{x:(x[0]+x[1])/2+(two()?0:55/k),y:(y[0]+y[1])/2-(two()?4:2)/k},scale:k,animation:ms&&!still?{duration:ms}:false})}
 // 飄動：每個點用彈簧連著自己的位置，只在原地小幅移動，整張圖不會轉；拖一個點時，相連的點跟著動
 var HM=new Map,DR=null,EC={},fra=0;
 function place(){const N=VN.body.nodes;HM.forEach((h,id)=>{const n=N[id];if(n){n.x=h.x+h.ox;n.y=h.y+h.oy}})}
+window.layoutNow=()=>({hm:[...HM].map(([k,h])=>[k,Math.round(h.x),Math.round(h.y)]),map:J.map(j=>[+j.x.toFixed(1),+j.y.toFixed(1)])});
 function wake(){if(!fra)fra=requestAnimationFrame(tick)}
 function tick(t){fra=0;if(!VN||st.view!=='net'||document.hidden||!HM.size)return;const am=still?0:3.6/VN.getScale();let i=0,en=0;HM.forEach((h,id)=>{i++;if(DR&&id===DR.id){h.ox=DR.x;h.oy=DR.y;h.vx=h.vy=0;return}const k=DR?DR.nb.get(id)||0:0,a=i*2.4,tx=am*Math.sin(t/1700*(1+i%5*.12)+a)+(DR?DR.x*k:0),ty=am*Math.cos(t/1950*(1+i%7*.09)+a*1.7)+(DR?DR.y*k:0);h.vx=(h.vx+(tx-h.ox)*.05)*.84;h.vy=(h.vy+(ty-h.oy)*.05)*.84;h.ox+=h.vx;h.oy+=h.vy;en=Math.max(en,Math.abs(h.vx)+Math.abs(h.vy))});place();VN.redraw();if(!still||DR||en>.05)wake()}
 document.addEventListener('visibilitychange',wake);
